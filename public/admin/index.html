@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stressless Learner — Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sb: #0f172a; --sb-hover: rgba(255,255,255,.06); --sb-active: rgba(79,127,111,.18);
+      --accent: #4F7F6F; --accent-l: #5e9b89; --accent-dim: rgba(79,127,111,.12);
+      --bg: #f1f5f9; --card: #ffffff; --border: #e2e8f0;
+      --txt: #0f172a; --muted: #64748b; --light: #94a3b8;
+      --red: #ef4444; --red-dim: rgba(239,68,68,.1);
+      --green: #22c55e; --green-dim: rgba(34,197,94,.1);
+      --amber: #f59e0b; --amber-dim: rgba(245,158,11,.1);
+      --blue: #3b82f6; --blue-dim: rgba(59,130,246,.1);
+      --sh: 0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+      --sh-md: 0 4px 12px rgba(0,0,0,.08);
+      --r: 10px; --r-sm: 6px; --sw: 240px;
+    }
+    body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif; background: var(--bg); color: var(--txt); min-height: 100vh; }
+
+    /* LOGIN */
+    #loginScreen { position:fixed; inset:0; background:linear-gradient(135deg,#0f172a,#1e293b,#0f3460); display:flex; align-items:center; justify-content:center; z-index:9999; }
+    .lc { background:#fff; border-radius:20px; padding:52px 44px; width:100%; max-width:420px; box-shadow:0 40px 80px rgba(0,0,0,.5); }
+    .lc-logo { text-align:center; margin-bottom:36px; }
+    .lc-mark { width:68px; height:68px; background:linear-gradient(135deg,var(--accent),var(--accent-l)); border-radius:18px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:16px; }
+    .lc-mark svg { color:#fff; }
+    .lc-logo h1 { font-size:22px; font-weight:700; color:var(--txt); }
+    .lc-logo p { font-size:13px; color:var(--muted); margin-top:4px; }
+    .lc label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+    .lc input { width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-size:14px; outline:none; transition:border .2s; }
+    .lc input:focus { border-color:var(--accent); }
+    .lc-btn { width:100%; padding:13px; background:var(--accent); color:#fff; border:none; border-radius:var(--r-sm); font-size:15px; font-weight:600; cursor:pointer; margin-top:20px; transition:background .2s; }
+    .lc-btn:hover { background:var(--accent-l); }
+    #loginError { color:var(--red); font-size:13px; margin-top:10px; text-align:center; display:none; }
+
+    /* LAYOUT */
+    #app { display:flex; min-height:100vh; opacity:0; transition:opacity .3s; }
+    #app.show { opacity:1; }
+
+    /* SIDEBAR */
+    .sidebar { width:var(--sw); background:var(--sb); flex-shrink:0; display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; overflow-y:auto; z-index:100; }
+    .sb-brand { padding:24px 20px 20px; border-bottom:1px solid rgba(255,255,255,.07); }
+    .sb-brand-inner { display:flex; align-items:center; gap:12px; }
+    .sb-mark { width:40px; height:40px; background:linear-gradient(135deg,var(--accent),var(--accent-l)); border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .sb-mark svg { color:#fff; }
+    .sb-brand-text { color:#fff; font-size:14px; font-weight:700; line-height:1.3; }
+    .sb-brand-text span { display:block; font-size:11px; font-weight:400; color:rgba(255,255,255,.45); margin-top:2px; }
+    .sb-nav { flex:1; padding:12px 0; }
+    .sb-section { padding:0 12px; margin-bottom:4px; }
+    .sb-section-label { font-size:10px; font-weight:700; color:rgba(255,255,255,.3); text-transform:uppercase; letter-spacing:.08em; padding:8px 8px 4px; }
+    .sb-item { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:var(--r-sm); cursor:pointer; color:rgba(255,255,255,.65); font-size:13.5px; font-weight:500; transition:all .15s; margin-bottom:1px; border:none; background:none; width:100%; text-align:left; }
+    .sb-item svg { flex-shrink:0; opacity:.75; }
+    .sb-item:hover { background:var(--sb-hover); color:#fff; }
+    .sb-item.active { background:var(--sb-active); color:var(--accent-l); }
+    .sb-item.active svg { opacity:1; }
+    .sb-badge { margin-left:auto; background:var(--red); color:#fff; font-size:10px; font-weight:700; padding:2px 6px; border-radius:99px; }
+    .sb-footer { padding:16px 20px; border-top:1px solid rgba(255,255,255,.07); }
+    .sb-logout { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.5); font-size:13px; cursor:pointer; border:none; background:none; padding:0; transition:color .15s; }
+    .sb-logout:hover { color:var(--red); }
+
+    /* MAIN */
+    .main { margin-left:var(--sw); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+    .topbar { background:#fff; border-bottom:1px solid var(--border); padding:0 28px; height:60px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+    .topbar-left { display:flex; align-items:center; gap:8px; }
+    .topbar-title { font-size:16px; font-weight:700; color:var(--txt); }
+    .topbar-sub { font-size:13px; color:var(--muted); }
+    .topbar-sep { color:var(--light); }
+    .topbar-right { display:flex; align-items:center; gap:10px; }
+    .site-btn { display:flex; align-items:center; gap:6px; padding:7px 14px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-size:13px; color:var(--muted); text-decoration:none; cursor:pointer; background:#fff; font-weight:500; transition:all .15s; }
+    .site-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .content { padding:28px; flex:1; }
+
+    /* PANELS */
+    .panel { display:none; }
+    .panel.active { display:block; }
+
+    /* CARDS */
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:24px; margin-bottom:20px; box-shadow:var(--sh); }
+    .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+    .card-title { font-size:15px; font-weight:700; color:var(--txt); display:flex; align-items:center; gap:8px; }
+    .card-title svg { color:var(--accent); }
+
+    /* ANALYTICS */
+    .analytics-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+    .stat-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r); padding:20px 22px; box-shadow:var(--sh); }
+    .stat-card-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .stat-icon { width:40px; height:40px; border-radius:var(--r-sm); display:flex; align-items:center; justify-content:center; }
+    .stat-icon.blue { background:var(--blue-dim); color:var(--blue); }
+    .stat-icon.green { background:var(--green-dim); color:var(--green); }
+    .stat-icon.amber { background:var(--amber-dim); color:var(--amber); }
+    .stat-icon.red { background:var(--red-dim); color:var(--red); }
+    .stat-label { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    .stat-value { font-size:28px; font-weight:800; color:var(--txt); line-height:1; }
+    .stat-hint { font-size:12px; color:var(--light); margin-top:4px; }
+
+    /* FORM ELEMENTS */
+    .form-group { margin-bottom:16px; }
+    .form-label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:5px; }
+    .form-input, .form-textarea, .form-select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:var(--r-sm); font-size:14px; color:var(--txt); font-family:inherit; outline:none; transition:border .15s,box-shadow .15s; background:#fff; }
+    .form-input:focus, .form-textarea:focus, .form-select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-dim); }
+    .form-textarea { resize:vertical; min-height:80px; line-height:1.5; }
+    .form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+
+    /* SECTION ACTIONS */
+    .section-actions { display:flex; align-items:center; gap:10px; padding-top:16px; border-top:1px solid var(--border); margin-top:4px; }
+    .btn { display:inline-flex; align-items:center; gap:7px; padding:9px 18px; border-radius:var(--r-sm); font-size:13.5px; font-weight:600; cursor:pointer; border:none; transition:all .15s; }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-primary:hover { background:var(--accent-l); }
+    .btn-primary:disabled { background:var(--light); cursor:not-allowed; }
+    .btn-outline { background:#fff; color:var(--muted); border:1.5px solid var(--border); }
+    .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+    .btn-danger { background:var(--red-dim); color:var(--red); border:1.5px solid transparent; }
+    .btn-danger:hover { background:var(--red); color:#fff; }
+    .btn-sm { padding:6px 12px; font-size:12.5px; }
+    .btn-icon { width:32px; height:32px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:var(--r-sm); cursor:pointer; border:1.5px solid var(--border); background:#fff; color:var(--muted); transition:all .15s; }
+    .btn-icon:hover { border-color:var(--red); color:var(--red); background:var(--red-dim); }
+
+    /* SAVE STATUS */
+    .save-status { font-size:13px; font-weight:500; display:flex; align-items:center; gap:6px; }
+    .save-status.saving { color:var(--amber); }
+    .save-status.saved  { color:var(--green); }
+    .save-status.error  { color:var(--red); }
+
+    /* FAQ EDITOR */
+    .faq-editor-item { background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); padding:14px; margin-bottom:10px; }
+    .faq-editor-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    .faq-num { font-size:12px; font-weight:700; color:var(--accent); background:var(--accent-dim); padding:2px 8px; border-radius:99px; }
+
+    /* PRICING EDITOR */
+    .pricing-plan-card { background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); padding:16px; margin-bottom:14px; }
+    .pricing-plan-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .plan-label { font-size:13px; font-weight:700; color:var(--txt); }
+    .popular-toggle { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); cursor:pointer; }
+    .popular-toggle input { accent-color:var(--accent); }
+    .features-list { margin-top:10px; }
+    .feature-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+    .feature-row input { flex:1; }
+    .add-feature-btn { font-size:12.5px; color:var(--accent); cursor:pointer; border:none; background:none; padding:4px 0; font-weight:600; display:flex; align-items:center; gap:4px; margin-top:4px; }
+
+    /* LOGO UPLOAD */
+    .logo-upload-area { border:2px dashed var(--border); border-radius:var(--r); padding:32px; text-align:center; cursor:pointer; transition:all .2s; }
+    .logo-upload-area:hover { border-color:var(--accent); background:var(--accent-dim); }
+    .logo-preview { max-width:200px; max-height:80px; object-fit:contain; margin-bottom:12px; display:none; }
+    .logo-upload-text { color:var(--muted); font-size:14px; }
+    .logo-upload-text strong { color:var(--accent); }
+    .logo-upload-hint { font-size:12px; color:var(--light); margin-top:4px; }
+
+    /* INQUIRIES TABLE */
+    .inq-table { width:100%; border-collapse:collapse; }
+    .inq-table th { background:var(--bg); font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+    .inq-table td { padding:12px 14px; font-size:13.5px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    .inq-table tr:last-child td { border-bottom:none; }
+    .inq-table tr:hover td { background:var(--bg); }
+    .inq-unread td { font-weight:600; }
+    .inq-badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:600; }
+    .inq-badge.unread { background:var(--blue-dim); color:var(--blue); }
+    .inq-badge.read   { background:var(--bg); color:var(--light); }
+    .inq-plan { background:var(--accent-dim); color:var(--accent); padding:2px 8px; border-radius:99px; font-size:11px; font-weight:600; }
+    .inq-empty { text-align:center; padding:40px; color:var(--muted); }
+
+    /* STEPS EDITOR */
+    .step-card { background:var(--bg); border:1px solid var(--border); border-radius:var(--r-sm); padding:16px; margin-bottom:12px; }
+    .step-number { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; background:var(--accent); color:#fff; border-radius:99px; font-size:12px; font-weight:700; margin-bottom:10px; }
+
+    /* TOAST */
+    #toast { position:fixed; bottom:24px; right:24px; background:#1e293b; color:#fff; padding:12px 20px; border-radius:var(--r-sm); font-size:14px; font-weight:500; box-shadow:0 8px 24px rgba(0,0,0,.2); transform:translateY(100px); opacity:0; transition:all .3s; z-index:9999; display:flex; align-items:center; gap:8px; }
+    #toast.show { transform:translateY(0); opacity:1; }
+    #toast.success { border-left:4px solid var(--green); }
+    #toast.error   { border-left:4px solid var(--red); }
+
+    /* MISC */
+    .divider { height:1px; background:var(--border); margin:20px 0; }
+    .badge-popular { background:var(--accent-dim); color:var(--accent); font-size:11px; font-weight:700; padding:3px 8px; border-radius:99px; }
+    .empty-state { text-align:center; padding:48px 24px; color:var(--muted); }
+    .empty-state svg { margin-bottom:12px; opacity:.4; }
+    .spinner { width:16px; height:16px; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:spin .6s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* RESPONSIVE */
+    @media (max-width:1100px) { .analytics-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:768px) {
+      .sidebar { transform:translateX(-100%); }
+      .main { margin-left:0; }
+      .analytics-grid { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="lc">
+    <div class="lc-logo">
+      <div class="lc-mark">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 5.2 5.6.8-4.1 4 1 5.6L12 15l-4.9 2.6 1-5.6L4 8l5.6-.8L12 2z"/></svg>
+      </div>
+      <h1>Stressless Learner</h1>
+      <p>Admin Dashboard — Secure Access</p>
+    </div>
+    <label>Password</label>
+    <input type="password" id="loginPass" placeholder="Enter admin password" />
+    <p id="loginError">Incorrect password. Please try again.</p>
+    <button class="lc-btn" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-inner">
+        <div class="sb-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 5.2 5.6.8-4.1 4 1 5.6L12 15l-4.9 2.6 1-5.6L4 8l5.6-.8L12 2z"/></svg>
+        </div>
+        <div class="sb-brand-text">SL Admin<span>Content Management</span></div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">
+        <div class="sb-section-label">Overview</div>
+        <button class="sb-item active" onclick="showPanel('dashboard',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </button>
+        <button class="sb-item" onclick="showPanel('inquiries',this)" id="sbInquiries">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          Inquiries
+          <span class="sb-badge" id="sbBadge" style="display:none">0</span>
+        </button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-section-label">Site Content</div>
+        <button class="sb-item" onclick="showPanel('meta',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+          Meta &amp; Contact
+        </button>
+        <button class="sb-item" onclick="showPanel('logo',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Logo &amp; Favicon
+        </button>
+        <button class="sb-item" onclick="showPanel('hero',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          Hero Section
+        </button>
+        <button class="sb-item" onclick="showPanel('problems',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Problems
+        </button>
+        <button class="sb-item" onclick="showPanel('about',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          About
+        </button>
+        <button class="sb-item" onclick="showPanel('howitworks',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          How It Works
+        </button>
+        <button class="sb-item" onclick="showPanel('skills',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Life Skills
+        </button>
+        <button class="sb-item" onclick="showPanel('principle',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          21/90 Principle
+        </button>
+        <button class="sb-item" onclick="showPanel('pricing',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          Pricing Plans
+        </button>
+        <button class="sb-item" onclick="showPanel('faq',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          FAQ
+        </button>
+        <button class="sb-item" onclick="showPanel('footer',this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          Footer
+        </button>
+      </div>
+    </nav>
+    <div class="sb-footer">
+      <button class="sb-logout" onclick="doLogout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title" id="topbarTitle">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <a href="/" target="_blank" class="site-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          View Website
+        </a>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="analytics-grid">
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div>
+                <div class="stat-label">Total Visitors</div>
+                <div class="stat-value" id="stat-visits">—</div>
+                <div class="stat-hint" id="stat-lastvisit">Loading...</div>
+              </div>
+              <div class="stat-icon blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div>
+                <div class="stat-label">Total Inquiries</div>
+                <div class="stat-value" id="stat-inquiries">—</div>
+                <div class="stat-hint">All time submissions</div>
+              </div>
+              <div class="stat-icon green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div>
+                <div class="stat-label">Unread</div>
+                <div class="stat-value" id="stat-unread">—</div>
+                <div class="stat-hint">Pending review</div>
+              </div>
+              <div class="stat-icon amber">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 17H2a3 3 0 000 6h20a3 3 0 000-6zM1 17V5a2 2 0 012-2h18a2 2 0 012 2v12"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div>
+                <div class="stat-label">Conversion</div>
+                <div class="stat-value" id="stat-conversion">—</div>
+                <div class="stat-hint">Inquiries / Visitors</div>
+              </div>
+              <div class="stat-icon red">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              Recent Inquiries
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="showPanel('inquiries',document.querySelector('[onclick*=inquiries]'))">View All</button>
+          </div>
+          <div id="recentInqTable"><div class="empty-state"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><p>Loading...</p></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ INQUIRIES ═══ -->
+      <div class="panel" id="panel-inquiries">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              All Inquiries
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="loadInquiries()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div id="inqTable"><div class="empty-state"><p>Loading...</p></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ META & CONTACT ═══ -->
+      <div class="panel" id="panel-meta">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+              Site Meta
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Page Title</label><input class="form-input" id="meta-title" /></div>
+          <div class="form-group"><label class="form-label">Meta Description</label><textarea class="form-textarea" id="meta-description"></textarea></div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:16px;font-size:13px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.63a19.79 19.79 0 01-3.07-8.64A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14h0v3z"/></svg>
+            Contact Details
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">WhatsApp Number</label><input class="form-input" id="meta-whatsapp" placeholder="919999999999" /></div>
+            <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="meta-email" /></div>
+            <div class="form-group"><label class="form-label">Phone Display</label><input class="form-input" id="meta-phone" /></div>
+          </div>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveMeta()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('meta')">Reset</button>
+            <span class="save-status" id="meta-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ LOGO & FAVICON ═══ -->
+      <div class="panel" id="panel-logo">
+        <!-- Header Logo -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Header Logo
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Shown in the top navigation bar.</p>
+          <div class="logo-upload-area" onclick="document.getElementById('logoHeaderInput').click()">
+            <img id="logoHeaderPreview" class="logo-preview" alt="Header logo" />
+            <div id="logoHeaderPlaceholder">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--light);margin-bottom:8px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <div class="logo-upload-text"><strong>Click to upload</strong> header logo</div>
+              <div class="logo-upload-hint">PNG, JPG, SVG, WebP — recommended 200×60px</div>
+            </div>
+          </div>
+          <input type="file" id="logoHeaderInput" accept="image/*" style="display:none" onchange="handleLogoUpload('header',event)" />
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveSingleLogo('header')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Header Logo
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="removeSingleLogo('header')">Remove</button>
+            <span class="save-status" id="logo-header-status"></span>
+          </div>
+        </div>
+
+        <!-- Footer Logo -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Footer Logo
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Shown in the website footer section.</p>
+          <div class="logo-upload-area" onclick="document.getElementById('logoFooterInput').click()">
+            <img id="logoFooterPreview" class="logo-preview" alt="Footer logo" />
+            <div id="logoFooterPlaceholder">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--light);margin-bottom:8px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <div class="logo-upload-text"><strong>Click to upload</strong> footer logo</div>
+              <div class="logo-upload-hint">PNG, JPG, SVG, WebP — recommended 200×60px</div>
+            </div>
+          </div>
+          <input type="file" id="logoFooterInput" accept="image/*" style="display:none" onchange="handleLogoUpload('footer',event)" />
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveSingleLogo('footer')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Footer Logo
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="removeSingleLogo('footer')">Remove</button>
+            <span class="save-status" id="logo-footer-status"></span>
+          </div>
+        </div>
+
+        <!-- Favicon -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+              Browser Favicon
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Small icon shown in browser tab. Use a square image (recommended 64×64px or 512×512px).</p>
+          <div class="logo-upload-area" onclick="document.getElementById('logoFaviconInput').click()">
+            <img id="logoFaviconPreview" class="logo-preview" alt="Favicon" style="max-width:80px;max-height:80px;" />
+            <div id="logoFaviconPlaceholder">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--light);margin-bottom:8px;"><circle cx="12" cy="12" r="10"/></svg>
+              <div class="logo-upload-text"><strong>Click to upload</strong> favicon</div>
+              <div class="logo-upload-hint">PNG, ICO, SVG — square image, 64×64px recommended</div>
+            </div>
+          </div>
+          <input type="file" id="logoFaviconInput" accept="image/*" style="display:none" onchange="handleLogoUpload('favicon',event)" />
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveSingleLogo('favicon')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Favicon
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="removeSingleLogo('favicon')">Remove</button>
+            <span class="save-status" id="logo-favicon-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ HERO ═══ -->
+      <div class="panel" id="panel-hero">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+              Hero Section
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Badge Text</label><input class="form-input" id="hero-badge" /></div>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Heading Line 1</label><input class="form-input" id="hero-h1" /></div>
+            <div class="form-group"><label class="form-label">Heading Line 2 (Gradient)</label><input class="form-input" id="hero-h2" /></div>
+            <div class="form-group"><label class="form-label">Heading Line 3</label><input class="form-input" id="hero-h3" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Subtext</label><textarea class="form-textarea" id="hero-subtext"></textarea></div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Primary CTA Button</label><input class="form-input" id="hero-cta" /></div>
+          </div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:14px;font-size:13px;">Stats</div>
+          <div class="form-grid-2" id="hero-stats-grid"></div>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveHero()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('hero')">Reset</button>
+            <span class="save-status" id="hero-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PROBLEMS ═══ -->
+      <div class="panel" id="panel-problems">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              Problems Section
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Section Heading</label><input class="form-input" id="problems-heading" /></div>
+            <div class="form-group"><label class="form-label">Section Subheading</label><input class="form-input" id="problems-subheading" /></div>
+          </div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:14px;font-size:13px;">Problem Items (8)</div>
+          <div id="problems-items"></div>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveProblems()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('problems')">Reset</button>
+            <span class="save-status" id="problems-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ ABOUT ═══ -->
+      <div class="panel" id="panel-about">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+              About Section
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Heading</label><input class="form-input" id="about-heading" /></div>
+            <div class="form-group"><label class="form-label">Subheading</label><input class="form-input" id="about-subheading" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="about-description"></textarea></div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">School Problem Quote</label><input class="form-input" id="about-school_problem" /></div>
+            <div class="form-group"><label class="form-label">Tagline</label><input class="form-input" id="about-tagline" /></div>
+          </div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:14px;font-size:13px;">Belief Statements</div>
+          <div id="about-beliefs"></div>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveAbout()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('about')">Reset</button>
+            <span class="save-status" id="about-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ HOW IT WORKS ═══ -->
+      <div class="panel" id="panel-howitworks">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              How It Works
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Section Heading</label><input class="form-input" id="hiw-heading" /></div>
+            <div class="form-group"><label class="form-label">Section Subheading</label><input class="form-input" id="hiw-subheading" /></div>
+          </div>
+          <div class="divider"></div>
+          <div id="hiw-steps"></div>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveHIW()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('howitworks')">Reset</button>
+            <span class="save-status" id="hiw-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SKILLS ═══ -->
+      <div class="panel" id="panel-skills">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Life Skills
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Section Heading</label><input class="form-input" id="skills-heading" /></div>
+            <div class="form-group"><label class="form-label">Section Subheading</label><input class="form-input" id="skills-subheading" /></div>
+          </div>
+          <div class="divider"></div>
+          <div id="skills-items"></div>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveSkills()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('skills')">Reset</button>
+            <span class="save-status" id="skills-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PRINCIPLE ═══ -->
+      <div class="panel" id="panel-principle">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              21/90 Principle
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Heading</label><input class="form-input" id="principle-heading" /></div>
+            <div class="form-group"><label class="form-label">Subheading</label><input class="form-input" id="principle-subheading" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="principle-description"></textarea></div>
+          <div class="form-group"><label class="form-label">Positioning Statement</label><textarea class="form-textarea" id="principle-positioning"></textarea></div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:14px;font-size:13px;">Milestones</div>
+          <div id="principle-milestones"></div>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="savePrinciple()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('principle')">Reset</button>
+            <span class="save-status" id="principle-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PRICING ═══ -->
+      <div class="panel" id="panel-pricing">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+              Pricing Plans
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Section Heading</label><input class="form-input" id="pricing-heading" /></div>
+            <div class="form-group"><label class="form-label">Section Subheading</label><input class="form-input" id="pricing-subheading" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Guarantee Banner Text</label><textarea class="form-textarea" id="pricing-guarantee" style="min-height:60px;"></textarea></div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:14px;font-size:13px;">Plans</div>
+          <div id="pricing-plans"></div>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="savePricing()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('pricing')">Reset</button>
+            <span class="save-status" id="pricing-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ FAQ ═══ -->
+      <div class="panel" id="panel-faq">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              FAQ Management
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Section Heading</label><input class="form-input" id="faq-heading" /></div>
+          <div class="divider"></div>
+          <div id="faq-items"></div>
+          <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addFaqItem()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add FAQ
+          </button>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveFAQ()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('faq')">Reset</button>
+            <span class="save-status" id="faq-status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ FOOTER ═══ -->
+      <div class="panel" id="panel-footer">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              Footer
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Tagline</label><input class="form-input" id="footer-tagline" /></div>
+          <div class="form-group"><label class="form-label">Copyright Text</label><input class="form-input" id="footer-copyright" /></div>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="saveFooter()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button class="btn btn-outline" onclick="resetSection('footer')">Reset</button>
+            <span class="save-status" id="footer-status"></span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<script>
+  // ─── Auth ───
+  let TOKEN = sessionStorage.getItem('sl_admin_token') || '';
+  let CONTENT = {};
+
+  const loginPass = document.getElementById('loginPass');
+  loginPass.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  async function doLogin() {
+    const pw = loginPass.value.trim();
+    if (!pw) return;
+    const r = await fetch('/api/admin/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ password: pw })
+    });
+    const d = await r.json();
+    if (d.success) {
+      TOKEN = d.token;
+      sessionStorage.setItem('sl_admin_token', TOKEN);
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('app').classList.add('show');
+      init();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  function doLogout() {
+    sessionStorage.removeItem('sl_admin_token');
+    location.reload();
+  }
+
+  // ─── Init ───
+  async function init() {
+    await loadContent();
+    loadAnalytics();
+    loadInquiries();
+  }
+
+  async function loadContent() {
+    const r = await fetch('/api/content');
+    const d = await r.json();
+    if (!d.success) return;
+    CONTENT = d.data;
+    populateAll();
+  }
+
+  // ─── Populate All Sections ───
+  function populateAll() {
+    populateMeta();
+    populateLogo();
+    populateHero();
+    populateProblems();
+    populateAbout();
+    populateHIW();
+    populateSkills();
+    populatePrinciple();
+    populatePricing();
+    populateFAQ();
+    populateFooter();
+  }
+
+  // ─── Analytics ───
+  async function loadAnalytics() {
+    try {
+      const r = await fetch('/api/analytics', { headers: {'x-admin-token': TOKEN} });
+      const d = await r.json();
+      if (d.success) {
+        const visits = d.data.visits || 0;
+        const inq = d.data.totalInquiries || 0;
+        const unread = d.data.unreadInquiries || 0;
+        document.getElementById('stat-visits').textContent = visits.toLocaleString();
+        document.getElementById('stat-inquiries').textContent = inq;
+        document.getElementById('stat-unread').textContent = unread;
+        const conv = visits > 0 ? ((inq / visits) * 100).toFixed(1) + '%' : '0%';
+        document.getElementById('stat-conversion').textContent = conv;
+        if (d.data.lastVisit) document.getElementById('stat-lastvisit').textContent = 'Last: ' + d.data.lastVisit;
+        if (unread > 0) {
+          const badge = document.getElementById('sbBadge');
+          badge.textContent = unread;
+          badge.style.display = '';
+        }
+      }
+    } catch(e) {}
+  }
+
+  // ─── Inquiries ───
+  async function loadInquiries() {
+    try {
+      const r = await fetch('/api/inquiries', { headers: {'x-admin-token': TOKEN} });
+      const d = await r.json();
+      if (!d.success) return;
+      const inquiries = d.data;
+      renderInqTable('inqTable', inquiries, false);
+      renderInqTable('recentInqTable', inquiries.slice(0, 5), true);
+    } catch(e) {}
+  }
+
+  function renderInqTable(containerId, data, mini) {
+    const el = document.getElementById(containerId);
+    if (!data || data.length === 0) {
+      el.innerHTML = '<div class="empty-state"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><p>No inquiries yet.</p></div>';
+      return;
+    }
+    let html = '<div style="overflow-x:auto;"><table class="inq-table"><thead><tr><th>Name</th><th>Phone</th>' + (mini ? '' : '<th>Email</th>') + '<th>Plan</th>' + (mini ? '' : '<th>Message</th>') + '<th>Date</th><th>Status</th>' + (mini ? '' : '<th></th>') + '</tr></thead><tbody>';
+    data.forEach(i => {
+      html += `<tr class="${i.read?'':'inq-unread'}">
+        <td>${esc(i.name)}</td>
+        <td>${esc(i.phone)}</td>
+        ${mini ? '' : `<td>${esc(i.email||'—')}</td>`}
+        <td>${i.plan ? `<span class="inq-plan">${esc(i.plan)}</span>` : '—'}</td>
+        ${mini ? '' : `<td style="max-width:200px;white-space:pre-wrap;font-size:12.5px;">${esc(i.message||'—')}</td>`}
+        <td style="white-space:nowrap;font-size:12px;">${esc(i.date||'')}</td>
+        <td><span class="inq-badge ${i.read?'read':'unread'}">${i.read?'Read':'New'}</span></td>
+        ${mini ? '' : `<td>${!i.read ? `<button class="btn btn-outline btn-sm" onclick="markRead(${i.id})">Mark Read</button>` : ''}</td>`}
+      </tr>`;
+    });
+    html += '</tbody></table></div>';
+    el.innerHTML = html;
+  }
+
+  async function markRead(id) {
+    await fetch(`/api/inquiries/${id}`, { method: 'PATCH', headers: {'x-admin-token': TOKEN} });
+    loadInquiries();
+    loadAnalytics();
+  }
+
+  // ─── Helpers ───
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function showPanel(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    const titles = {
+      dashboard:'Dashboard', inquiries:'Inquiries', meta:'Meta & Contact', logo:'Logo & Favicon',
+      hero:'Hero Section', problems:'Problems', about:'About', howitworks:'How It Works',
+      skills:'Life Skills', principle:'21/90 Principle', pricing:'Pricing Plans', faq:'FAQ', footer:'Footer'
+    };
+    document.getElementById('topbarTitle').textContent = titles[id] || id;
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.className = 'show ' + type;
+    t.innerHTML = type === 'success'
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>${msg}`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${msg}`;
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.classList.remove('show'); }, 3000);
+  }
+
+  function setStatus(id, state, msg) {
+    const el = document.getElementById(id + '-status');
+    if (!el) return;
+    el.className = 'save-status ' + state;
+    el.textContent = msg;
+    if (state === 'saved') setTimeout(() => { el.textContent = ''; el.className = 'save-status'; }, 3000);
+  }
+
+  async function saveContent(patch, statusId) {
+    const merged = deepMerge(CONTENT, patch);
+    setStatus(statusId, 'saving', 'Saving...');
+    try {
+      const r = await fetch('/api/content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': TOKEN },
+        body: JSON.stringify(merged)
+      });
+      const d = await r.json();
+      if (d.success) {
+        CONTENT = merged;
+        setStatus(statusId, 'saved', 'Saved');
+        showToast('Changes saved successfully');
+      } else {
+        setStatus(statusId, 'error', 'Error saving');
+        showToast('Failed to save changes', 'error');
+      }
+    } catch(e) {
+      setStatus(statusId, 'error', 'Network error');
+      showToast('Network error', 'error');
+    }
+  }
+
+  function deepMerge(base, patch) {
+    const out = JSON.parse(JSON.stringify(base));
+    function merge(a, b) {
+      for (const k in b) {
+        if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])) {
+          if (!a[k]) a[k] = {};
+          merge(a[k], b[k]);
+        } else {
+          a[k] = b[k];
+        }
+      }
+    }
+    merge(out, patch);
+    return out;
+  }
+
+  function val(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+
+  function resetSection(section) {
+    if (!confirm('Reset to last saved values?')) return;
+    populateAll();
+    showToast('Reset to saved values');
+  }
+
+  // ─── META ───
+  function populateMeta() {
+    const m = CONTENT.meta || {};
+    document.getElementById('meta-title').value       = m.title || '';
+    document.getElementById('meta-description').value = m.description || '';
+    document.getElementById('meta-whatsapp').value    = m.whatsapp || '';
+    document.getElementById('meta-email').value       = m.email || '';
+    document.getElementById('meta-phone').value       = m.phone || '';
+  }
+  function saveMeta() {
+    saveContent({ meta: { ...CONTENT.meta,
+      title: val('meta-title'), description: val('meta-description'),
+      whatsapp: val('meta-whatsapp'), email: val('meta-email'), phone: val('meta-phone')
+    }}, 'meta');
+  }
+
+  // ─── LOGO ───
+  const pendingLogos = { header: null, footer: null, favicon: null };
+  const LOGO_KEYS = { header: 'logo_header', footer: 'logo_footer', favicon: 'favicon' };
+
+  function populateLogo() {
+    ['header','footer','favicon'].forEach(type => {
+      const key = LOGO_KEYS[type];
+      const src = CONTENT.meta?.[key];
+      const prev = document.getElementById('logo' + cap(type) + 'Preview');
+      const placeholder = document.getElementById('logo' + cap(type) + 'Placeholder');
+      if (src && prev) {
+        prev.src = src;
+        prev.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      } else {
+        if (prev) prev.style.display = 'none';
+        if (placeholder) placeholder.style.display = '';
+      }
+    });
+  }
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function handleLogoUpload(type, e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) { showToast('File too large (max 3MB)', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      pendingLogos[type] = ev.target.result;
+      const prev = document.getElementById('logo' + cap(type) + 'Preview');
+      const placeholder = document.getElementById('logo' + cap(type) + 'Placeholder');
+      if (prev) { prev.src = ev.target.result; prev.style.display = 'block'; }
+      if (placeholder) placeholder.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveSingleLogo(type) {
+    if (!pendingLogos[type]) { showToast('Please select an image first', 'error'); return; }
+    const key = LOGO_KEYS[type];
+    saveContent({ meta: { ...CONTENT.meta, [key]: pendingLogos[type] } }, 'logo-' + type);
+    pendingLogos[type] = null;
+  }
+
+  function removeSingleLogo(type) {
+    if (!confirm('Remove this logo? The default icon will be shown.')) return;
+    const key = LOGO_KEYS[type];
+    const meta = { ...CONTENT.meta };
+    delete meta[key];
+    saveContent({ meta }, 'logo-' + type);
+    const prev = document.getElementById('logo' + cap(type) + 'Preview');
+    const placeholder = document.getElementById('logo' + cap(type) + 'Placeholder');
+    if (prev) prev.style.display = 'none';
+    if (placeholder) placeholder.style.display = '';
+  }
+
+  // ─── HERO ───
+  function populateHero() {
+    const h = CONTENT.hero || {};
+    document.getElementById('hero-badge').value  = h.badge || '';
+    document.getElementById('hero-h1').value     = h.heading_1 || '';
+    document.getElementById('hero-h2').value     = h.heading_2 || '';
+    document.getElementById('hero-h3').value     = h.heading_3 || '';
+    document.getElementById('hero-subtext').value = h.subtext || '';
+    document.getElementById('hero-cta').value    = h.cta_primary || '';
+    const grid = document.getElementById('hero-stats-grid');
+    grid.innerHTML = '';
+    (h.stats || []).forEach((s, i) => {
+      grid.innerHTML += `<div class="form-group"><label class="form-label">Stat ${i+1} — Number</label><input class="form-input" id="hero-stat-num-${i}" value="${esc(s.number)}"/></div>
+      <div class="form-group"><label class="form-label">Stat ${i+1} — Label</label><input class="form-input" id="hero-stat-lbl-${i}" value="${esc(s.label)}"/></div>`;
+    });
+  }
+  function saveHero() {
+    const h = CONTENT.hero || {};
+    const stats = (h.stats||[]).map((s,i) => ({
+      number: val('hero-stat-num-'+i), label: val('hero-stat-lbl-'+i)
+    }));
+    saveContent({ hero: { ...h,
+      badge: val('hero-badge'), heading_1: val('hero-h1'), heading_2: val('hero-h2'),
+      heading_3: val('hero-h3'), subtext: val('hero-subtext'), cta_primary: val('hero-cta'), stats
+    }}, 'hero');
+  }
+
+  // ─── PROBLEMS ───
+  function populateProblems() {
+    const p = CONTENT.problems || {};
+    document.getElementById('problems-heading').value    = p.heading || '';
+    document.getElementById('problems-subheading').value = p.subheading || '';
+    const cont = document.getElementById('problems-items');
+    cont.innerHTML = '';
+    (p.items || []).forEach((item, i) => {
+      cont.innerHTML += `<div class="form-group"><label class="form-label">Problem ${i+1}</label><textarea class="form-textarea" id="prob-item-${i}" style="min-height:60px;">${esc(item)}</textarea></div>`;
+    });
+  }
+  function saveProblems() {
+    const p = CONTENT.problems || {};
+    const items = (p.items||[]).map((_,i) => val('prob-item-'+i));
+    saveContent({ problems: { ...p,
+      heading: val('problems-heading'), subheading: val('problems-subheading'), items
+    }}, 'problems');
+  }
+
+  // ─── ABOUT ───
+  function populateAbout() {
+    const a = CONTENT.about || {};
+    document.getElementById('about-heading').value        = a.heading || '';
+    document.getElementById('about-subheading').value     = a.subheading || '';
+    document.getElementById('about-description').value    = a.description || '';
+    document.getElementById('about-school_problem').value = a.school_problem || '';
+    document.getElementById('about-tagline').value        = a.tagline || '';
+    const cont = document.getElementById('about-beliefs');
+    cont.innerHTML = '';
+    (a.beliefs || []).forEach((b, i) => {
+      cont.innerHTML += `<div class="form-group"><label class="form-label">Belief ${i+1}</label><input class="form-input" id="belief-${i}" value="${esc(b)}" /></div>`;
+    });
+  }
+  function saveAbout() {
+    const a = CONTENT.about || {};
+    const beliefs = (a.beliefs||[]).map((_,i) => val('belief-'+i));
+    saveContent({ about: { ...a,
+      heading: val('about-heading'), subheading: val('about-subheading'),
+      description: val('about-description'), school_problem: val('about-school_problem'),
+      tagline: val('about-tagline'), beliefs
+    }}, 'about');
+  }
+
+  // ─── HOW IT WORKS ───
+  function populateHIW() {
+    const h = CONTENT.howItWorks || {};
+    document.getElementById('hiw-heading').value    = h.heading || '';
+    document.getElementById('hiw-subheading').value = h.subheading || '';
+    const cont = document.getElementById('hiw-steps');
+    cont.innerHTML = '';
+    (h.steps || []).forEach((s, i) => {
+      cont.innerHTML += `<div class="step-card">
+        <div class="step-number">${s.number||i+1}</div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Title</label><input class="form-input" id="step-title-${i}" value="${esc(s.title)}" /></div>
+          <div class="form-group"><label class="form-label">Subtitle</label><input class="form-input" id="step-sub-${i}" value="${esc(s.subtitle)}" /></div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="step-desc-${i}">${esc(s.description)}</textarea></div>
+        <div class="form-group"><label class="form-label">Note</label><input class="form-input" id="step-note-${i}" value="${esc(s.note||'')}" /></div>
+      </div>`;
+    });
+  }
+  function saveHIW() {
+    const h = CONTENT.howItWorks || {};
+    const steps = (h.steps||[]).map((s,i) => ({ ...s,
+      title: val('step-title-'+i), subtitle: val('step-sub-'+i),
+      description: val('step-desc-'+i), note: val('step-note-'+i)
+    }));
+    saveContent({ howItWorks: { ...h, heading: val('hiw-heading'), subheading: val('hiw-subheading'), steps } }, 'hiw');
+  }
+
+  // ─── SKILLS ───
+  function populateSkills() {
+    const sk = CONTENT.skills || {};
+    document.getElementById('skills-heading').value    = sk.heading || '';
+    document.getElementById('skills-subheading').value = sk.subheading || '';
+    const cont = document.getElementById('skills-items');
+    cont.innerHTML = '';
+    (sk.items || []).forEach((item, i) => {
+      cont.innerHTML += `<div class="step-card">
+        <div class="form-group"><label class="form-label">Skill ${i+1} — Title</label><input class="form-input" id="skill-title-${i}" value="${esc(item.title)}" /></div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Parent Meaning</label><textarea class="form-textarea" id="skill-pm-${i}" style="min-height:60px;">${esc(item.parent_meaning)}</textarea></div>
+          <div class="form-group"><label class="form-label">Child Outcome</label><textarea class="form-textarea" id="skill-co-${i}" style="min-height:60px;">${esc(item.child_outcome)}</textarea></div>
+        </div>
+      </div>`;
+    });
+  }
+  function saveSkills() {
+    const sk = CONTENT.skills || {};
+    const items = (sk.items||[]).map((it,i) => ({
+      title: val('skill-title-'+i), parent_meaning: val('skill-pm-'+i), child_outcome: val('skill-co-'+i)
+    }));
+    saveContent({ skills: { ...sk, heading: val('skills-heading'), subheading: val('skills-subheading'), items } }, 'skills');
+  }
+
+  // ─── PRINCIPLE ───
+  function populatePrinciple() {
+    const p = CONTENT.principle || {};
+    document.getElementById('principle-heading').value     = p.heading || '';
+    document.getElementById('principle-subheading').value  = p.subheading || '';
+    document.getElementById('principle-description').value = p.description || '';
+    document.getElementById('principle-positioning').value = p.positioning || '';
+    const cont = document.getElementById('principle-milestones');
+    cont.innerHTML = '';
+    (p.milestones || []).forEach((m, i) => {
+      cont.innerHTML += `<div class="form-grid-2" style="margin-bottom:10px;">
+        <div class="form-group"><label class="form-label">Milestone ${i+1} — Time</label><input class="form-input" id="ms-days-${i}" value="${esc(m.days)}" /></div>
+        <div class="form-group"><label class="form-label">Milestone ${i+1} — Text</label><input class="form-input" id="ms-text-${i}" value="${esc(m.text)}" /></div>
+      </div>`;
+    });
+  }
+  function savePrinciple() {
+    const p = CONTENT.principle || {};
+    const milestones = (p.milestones||[]).map((_,i) => ({ days: val('ms-days-'+i), text: val('ms-text-'+i) }));
+    saveContent({ principle: { ...p,
+      heading: val('principle-heading'), subheading: val('principle-subheading'),
+      description: val('principle-description'), positioning: val('principle-positioning'), milestones
+    }}, 'principle');
+  }
+
+  // ─── PRICING ───
+  function populatePricing() {
+    const p = CONTENT.pricing || {};
+    document.getElementById('pricing-heading').value   = p.heading || '';
+    document.getElementById('pricing-subheading').value = p.subheading || '';
+    document.getElementById('pricing-guarantee').value = p.guarantee || '';
+    const cont = document.getElementById('pricing-plans');
+    cont.innerHTML = '';
+    (p.plans || []).forEach((plan, i) => {
+      const feats = (plan.features||[]).map((f,fi) =>
+        `<div class="feature-row"><input class="form-input" id="feat-${i}-${fi}" value="${esc(f)}" placeholder="Feature..." /><button class="btn-icon" onclick="removeFeature(${i},${fi})" title="Remove"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>`
+      ).join('');
+      cont.innerHTML += `<div class="pricing-plan-card" id="plan-card-${i}">
+        <div class="pricing-plan-header">
+          <span class="plan-label">Plan ${i+1} — ${plan.name || ''}</span>
+          <label class="popular-toggle"><input type="checkbox" id="plan-popular-${i}" ${plan.popular?'checked':''} /> Most Popular</label>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group"><label class="form-label">Plan Name</label><input class="form-input" id="plan-name-${i}" value="${esc(plan.name)}" /></div>
+          <div class="form-group"><label class="form-label">Price (e.g. ₹999)</label><input class="form-input" id="plan-price-${i}" value="${esc(plan.price)}" /></div>
+          <div class="form-group"><label class="form-label">Period (e.g. per month)</label><input class="form-input" id="plan-period-${i}" value="${esc(plan.period)}" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group"><label class="form-label">Total Billing Line</label><input class="form-input" id="plan-total-${i}" value="${esc(plan.total)}" /></div>
+          <div class="form-group"><label class="form-label">Savings Chip (leave blank to hide)</label><input class="form-input" id="plan-savings-${i}" value="${esc(plan.savings||'')}" /></div>
+        </div>
+        <div class="features-list" id="feats-${i}">${feats}</div>
+        <button class="add-feature-btn" onclick="addFeature(${i})">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Feature
+        </button>
+      </div>`;
+    });
+  }
+
+  function addFeature(planIdx) {
+    const plans = JSON.parse(JSON.stringify(CONTENT.pricing?.plans || []));
+    if (!plans[planIdx]) return;
+    plans[planIdx].features = plans[planIdx].features || [];
+    plans[planIdx].features.push('New feature');
+    CONTENT = deepMerge(CONTENT, { pricing: { ...CONTENT.pricing, plans } });
+    populatePricing();
+  }
+  function removeFeature(planIdx, featIdx) {
+    const plans = JSON.parse(JSON.stringify(CONTENT.pricing?.plans || []));
+    if (!plans[planIdx]) return;
+    plans[planIdx].features.splice(featIdx, 1);
+    CONTENT = deepMerge(CONTENT, { pricing: { ...CONTENT.pricing, plans } });
+    populatePricing();
+  }
+
+  function savePricing() {
+    const p = CONTENT.pricing || {};
+    const plans = (p.plans||[]).map((plan,i) => ({
+      ...plan,
+      name: val('plan-name-'+i),
+      price: val('plan-price-'+i),
+      period: val('plan-period-'+i),
+      total: val('plan-total-'+i),
+      savings: val('plan-savings-'+i),
+      popular: document.getElementById('plan-popular-'+i)?.checked || false,
+      features: (plan.features||[]).map((_,fi) => val(`feat-${i}-${fi}`)).filter(f => f.trim())
+    }));
+    saveContent({ pricing: { ...p, heading: val('pricing-heading'), subheading: val('pricing-subheading'), guarantee: val('pricing-guarantee'), plans } }, 'pricing');
+  }
+
+  // ─── FAQ ───
+  function populateFAQ() {
+    const f = CONTENT.faq || {};
+    document.getElementById('faq-heading').value = f.heading || '';
+    renderFAQItems(f.items || []);
+  }
+  function renderFAQItems(items) {
+    const cont = document.getElementById('faq-items');
+    cont.innerHTML = '';
+    items.forEach((item, i) => {
+      cont.innerHTML += `<div class="faq-editor-item" id="faq-item-${i}">
+        <div class="faq-editor-header">
+          <span class="faq-num">Q${i+1}</span>
+          <button class="btn btn-danger btn-sm" onclick="removeFaqItem(${i})">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Remove
+          </button>
+        </div>
+        <div class="form-group"><label class="form-label">Question</label><input class="form-input" id="faq-q-${i}" value="${esc(item.q)}" /></div>
+        <div class="form-group"><label class="form-label">Answer</label><textarea class="form-textarea" id="faq-a-${i}">${esc(item.a)}</textarea></div>
+      </div>`;
+    });
+  }
+  function addFaqItem() {
+    const items = JSON.parse(JSON.stringify(CONTENT.faq?.items || []));
+    items.push({ q: 'New Question', a: 'Answer here.' });
+    CONTENT.faq = { ...CONTENT.faq, items };
+    renderFAQItems(items);
+  }
+  function removeFaqItem(idx) {
+    const items = JSON.parse(JSON.stringify(CONTENT.faq?.items || []));
+    items.splice(idx, 1);
+    CONTENT.faq = { ...CONTENT.faq, items };
+    renderFAQItems(items);
+  }
+  function saveFAQ() {
+    const f = CONTENT.faq || {};
+    const items = (f.items||[]).map((_,i) => ({ q: val('faq-q-'+i), a: val('faq-a-'+i) }));
+    saveContent({ faq: { ...f, heading: val('faq-heading'), items } }, 'faq');
+  }
+
+  // ─── FOOTER ───
+  function populateFooter() {
+    const ft = CONTENT.footer || {};
+    document.getElementById('footer-tagline').value   = ft.tagline || '';
+    document.getElementById('footer-copyright').value = ft.copyright || '';
+  }
+  function saveFooter() {
+    const ft = CONTENT.footer || {};
+    saveContent({ footer: { ...ft, tagline: val('footer-tagline'), copyright: val('footer-copyright') } }, 'footer');
+  }
+
+  // ─── Startup ───
+  if (TOKEN) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').classList.add('show');
+    init();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+═══════════════════════════════════════════════════════
+  STRESSLESS LEARNER — WEBSITE SETUP GUIDE
+═══════════════════════════════════════════════════════
+
+1. SERVER CHALANE KA TARIKA:
+   ─────────────────────────
+   • Is folder mein jao: C:\Users\STU\stressless-learner\
+   • Command Prompt ya Terminal kholo
+   • Likho: node server.js
+   • Website open hogi: http://localhost:3000
+
+2. WHATSAPP NUMBER CHANGE KARNA:
+   ────────────────────────────────
+   • Admin panel kholo: http://localhost:3000/admin
+   • Password: admin@stressless2024
+   • Left menu mein "Contact & WhatsApp" click karo
+   • WhatsApp number daalo (country code ke saath, bina + ke)
+   • Example: 919876543210 (for +91-98765-43210)
+   • "Save Changes" click karo
+
+3. CONTENT CHANGE KARNA (ADMIN PANEL):
+   ──────────────────────────────────────
+   • http://localhost:3000/admin kholo
+   • Login: admin@stressless2024
+   • "Edit Website Content" → Section chunno → Edit karo → Save
+   • Pricing change: "Pricing" section mein
+   • FAQ change: "FAQ" section mein
+
+4. ADMIN PASSWORD CHANGE KARNA:
+   ─────────────────────────────
+   • server.js file kholo
+   • Line dhundho: const ADMIN_PASSWORD = '...'
+   • Naya password daalo
+   • Server restart karo
+
+5. INQUIRIES DEKHNA:
+   ──────────────────
+   • Admin panel → "Inquiries"
+   • Har inquiry ke saath WhatsApp button hai direct contact ke liye
+   • "Mark Read" kar sakte ho processed inquiries ko
+
+6. LIVE SERVER (PRODUCTION) PE DEPLOY KARNA:
+   ────────────────────────────────────────────
+   • Render.com, Railway.app, ya DigitalOcean pe free/paid hosting
+   • Ya simple solution: ngrok use karo local server ke liye
+   • WhatsApp number content.json ya admin panel se update karo
+
+═══════════════════════════════════════════════════════
+  WEBSITE URL: http://localhost:3000
+  ADMIN URL:   http://localhost:3000/admin
+  PASSWORD:    admin@stressless2024
+═══════════════════════════════════════════════════════

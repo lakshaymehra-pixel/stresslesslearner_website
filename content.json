@@ -1,0 +1,250 @@
+{
+  "meta": {
+    "title": "Stressless Learner — India's First LSaaS Program",
+    "description": "Life Skills as a Service for children aged 6–12. Weekly real-life missions that build planning, responsibility, and confidence.",
+    "whatsapp": "919711399484",
+    "email": "support@stresslesslearner.com",
+    "phone": "+91-97113-99484"
+  },
+  "navbar": {
+    "logo": "Stressless Learner",
+    "links": ["About", "How It Works", "Skills", "Pricing", "FAQ"],
+    "cta": "Enroll Now"
+  },
+  "hero": {
+    "badge": "India's First Life Skills as a Service Program",
+    "heading_1": "Strong Habits Today",
+    "heading_2": "Build Successful Adults",
+    "heading_3": "Tomorrow",
+    "subtext": "A structured weekly program that builds planning, responsibility & confidence in children aged 6–12 — through real-life missions at home, not lectures.",
+    "cta_primary": "Enroll Now",
+    "cta_secondary": "See How It Works",
+    "stats": [
+      { "number": "6–12", "label": "Years Age Group" },
+      { "number": "21+", "label": "Days to Build a Habit" },
+      { "number": "6", "label": "Core Life Skills" },
+      { "number": "100%", "label": "Screen-Free Activity" }
+    ]
+  },
+  "problems": {
+    "heading": "Are You Facing These Parenting Challenges?",
+    "subheading": "You are not alone. These are the most common struggles parents face today.",
+    "items": [
+      "Do you often feel guilty that your busy schedule leaves little time for your child?",
+      "Do you struggle to reduce your child's screen time without creating arguments?",
+      "Do you find yourself repeatedly reminding your child to study or stay organized?",
+      "Do you want your child to become more responsible and independent?",
+      "Do you feel that schools focus mostly on marks, while life skills are ignored?",
+      "Do you worry that your child lacks discipline, focus, or motivation?",
+      "Do you feel confused about the right parenting approach today?",
+      "Do you wish your child could manage time and handle challenges confidently?"
+    ]
+  },
+  "about": {
+    "heading": "What Is Stressless Learner?",
+    "subheading": "Life Skills as a Service (LSaaS)",
+    "description": "Stressless Learner is India's first subscription-based life skills mentorship program for children aged 6–12. Through weekly real-life missions, children develop self-regulation, planning, and emotional resilience — without screens, pressure, or extra homework.",
+    "school_problem": "Life teaches problems. But Schools teach subjects.",
+    "tagline": "We prepare children for real life situations, not just exams.",
+    "beliefs": [
+      "Life does not ask multiple-choice questions.",
+      "We prepare children for open-ended real-life situations.",
+      "Strong habits today build successful adults tomorrow."
+    ]
+  },
+  "howItWorks": {
+    "heading": "How Each Activity Works",
+    "subheading": "4 Powerful Elements in Every Weekly Mission",
+    "steps": [
+      {
+        "number": "01",
+        "title": "PUZZLE",
+        "subtitle": "Real-Life Situation",
+        "description": "A genuine situation your child can relate to — planning a school bag for a busy day, managing time between homework and play, working with siblings on a task.",
+        "note": "No imaginary stories. No cartoon fantasy. Life-like situations only."
+      },
+      {
+        "number": "02",
+        "title": "ROLE",
+        "subtitle": "Child Becomes Someone",
+        "description": "The child takes responsibility, not instructions. 'You are the Planner.' 'You are the Team Leader.' 'You are the Problem Solver.'",
+        "note": "Builds confidence, ownership, and identity."
+      },
+      {
+        "number": "03",
+        "title": "TASK",
+        "subtitle": "Step-by-Step Action",
+        "description": "Clear actions the child must complete independently. No spoon-feeding. No marks or exams. Focus on thinking and doing.",
+        "note": "Parents are Neutral Observers — do not remind, correct, or improve."
+      },
+      {
+        "number": "04",
+        "title": "REFLECTION",
+        "subtitle": "The Most Powerful Part",
+        "description": "Child reflects: What worked? What didn't? What will I do better next time? This builds emotional intelligence and self-awareness.",
+        "note": "The habit of reflection is the foundation of lifelong learning."
+      }
+    ]
+  },
+  "skills": {
+    "heading": "Life Skills Your Child Develops",
+    "subheading": "6 Core Skills That Last a Lifetime",
+    "items": [
+      {
+        "title": "Goal Setting & Planning",
+        "parent_meaning": "My child learns to plan instead of procrastinating.",
+        "child_outcome": "Break tasks into steps, finish what they start, think ahead."
+      },
+      {
+        "title": "Positive Mindset",
+        "parent_meaning": "My child won't give up easily.",
+        "child_outcome": "Handle mistakes calmly, try again with confidence, reduce fear of failure."
+      },
+      {
+        "title": "Collaboration",
+        "parent_meaning": "My child can work with others without fights.",
+        "child_outcome": "Communication skills, respect others' ideas, team responsibility."
+      },
+      {
+        "title": "Learning Techniques",
+        "parent_meaning": "My child studies smarter, not longer.",
+        "child_outcome": "Better understanding, memory techniques, self-learning habits."
+      },
+      {
+        "title": "Time Management",
+        "parent_meaning": "My child stops wasting time.",
+        "child_outcome": "Prioritization, balance study & play, daily discipline."
+      },
+      {
+        "title": "Self-Assessment",
+        "parent_meaning": "My child becomes self-aware instead of dependent.",
+        "child_outcome": "Self-correction, responsibility, internal motivation."
+      }
+    ]
+  },
+  "principle": {
+    "heading": "The 21/90 Day Principle",
+    "subheading": "Why This Must Be a Subscription, Not a Course",
+    "description": "Life skills cannot be 'completed' — they must be repeated, practiced, and reinforced. This is why we treat life skills like a daily utility.",
+    "milestones": [
+      { "days": "21 Days", "text": "Behaviour begins to stabilize" },
+      { "days": "90 Days", "text": "New habits become consistent" },
+      { "days": "6 Months", "text": "Identity shift begins" },
+      { "days": "1 Year", "text": "Automatic behaviour for life" }
+    ],
+    "positioning": "This Stressless Learner program costs less than tuition — but builds life skills tuition cannot. This is not a class. This is a life system."
+  },
+  "pricing": {
+    "heading": "Simple, Transparent Pricing",
+    "subheading": "Choose a plan that builds lasting habits. All plans include our 14-Day Money-Back Guarantee.",
+    "guarantee": "14-Day Satisfaction Guarantee — If you don't see visible effort & behaviour change, we refund. No questions asked.",
+    "plans": [
+      {
+        "name": "Monthly",
+        "price": "₹1,099",
+        "period": "per month",
+        "total": "Billed monthly",
+        "savings": "",
+        "popular": false,
+        "features": [
+          "1 Weekly Real-Life Mission",
+          "Parent Guidance Notes",
+          "Child Progress Tracking",
+          "Monthly Reflection Report",
+          "100% Screen-Free Activities"
+        ]
+      },
+      {
+        "name": "Quarterly",
+        "price": "₹999",
+        "period": "per month",
+        "total": "₹2,997 billed every 3 months",
+        "savings": "Save ₹300",
+        "popular": false,
+        "features": [
+          "Everything in Monthly",
+          "Consistent 3-Month Journey",
+          "Better Habit Formation",
+          "Progress Comparison Reports",
+          "Priority Support"
+        ]
+      },
+      {
+        "name": "Half Year",
+        "price": "₹899",
+        "period": "per month",
+        "total": "₹5,394 billed every 6 months",
+        "savings": "Save ₹1,200",
+        "popular": true,
+        "features": [
+          "Everything in Quarterly",
+          "Deeper Behaviour Change",
+          "Mid-Program Review Call",
+          "Personalised Guidance",
+          "Parent Community Access"
+        ]
+      },
+      {
+        "name": "Annual",
+        "price": "₹799",
+        "period": "per month",
+        "total": "₹9,588 billed annually",
+        "savings": "Save ₹3,600",
+        "popular": false,
+        "features": [
+          "Everything in Half Year",
+          "Priority Offline Activities",
+          "AI Smart Habits Module",
+          "1-on-1 Annual Review",
+          "Founding Member Status"
+        ]
+      }
+    ],
+    "school": {
+      "heading": "School & Institutional Pricing",
+      "options": [
+        { "range": "Up to 100 students", "price": "₹2,000 – ₹3,500 per student/year" },
+        { "range": "100+ students (bulk)", "price": "₹1,500 – ₹2,000 per student/year" }
+      ]
+    }
+  },
+  "faq": {
+    "heading": "Frequently Asked Questions",
+    "items": [
+      {
+        "q": "What age group is this program for?",
+        "a": "The program is designed for children aged 6–12 years. This is the most powerful age window for building lasting habits and life skills that stay with them forever."
+      },
+      {
+        "q": "How much time does it take each week?",
+        "a": "Each weekly mission takes approximately 20–30 minutes. It's designed to fit into a busy family schedule without adding extra stress or homework."
+      },
+      {
+        "q": "Is this an online or offline program?",
+        "a": "The program is 100% screen-free for children! Mission materials are shared digitally with parents, but all child activities are done offline through real-life tasks at home."
+      },
+      {
+        "q": "What is the parent's role in this program?",
+        "a": "Parents are Neutral Observers. You do not teach, correct, or improve the task. You simply notice effort and ask for the reflection. This is non-negotiable — it's what makes the program work and builds child ownership."
+      },
+      {
+        "q": "How is this different from tuition or school coaching?",
+        "a": "Tuition builds knowledge. This program builds behaviour. We focus on self-regulation, planning, and emotional skills that schools and tuition cannot teach — through consistent practice, not instruction."
+      },
+      {
+        "q": "Is there a free trial or money-back guarantee?",
+        "a": "Yes! We offer a 14-Day Satisfaction Guarantee. If you don't see visible effort and behaviour change in your child within 14 days, we refund fully — no questions asked."
+      }
+    ]
+  },
+  "contact": {
+    "heading": "Ready to Transform Your Child's Future?",
+    "subheading": "Join hundreds of families who've already started. Begin your 14-day trial today.",
+    "form_heading": "Book a Free Discovery Call",
+    "whatsapp_text": "Chat on WhatsApp"
+  },
+  "footer": {
+    "tagline": "Building life skills, one mission at a time.",
+    "copyright": "2024 Stressless Learner. All rights reserved."
+  }
+}
