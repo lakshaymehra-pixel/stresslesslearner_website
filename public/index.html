@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="favicon.png" />
 </head>
 <body>
 
@@ -16,9 +17,10 @@
 <nav class="navbar" id="navbar">
   <div class="container nav-container">
     <a href="#home" class="nav-brand">
-      <div class="brand-icon"></div>
+      <div class="brand-icon"><img src="logo-header.png" alt="Stressless Learner" /></div>
     </a>
     <ul class="nav-links" id="navLinks">
+      <li class="mobile-menu-logo"><img src="logo-header.png" alt="Stressless Learner" /></li>
       <li><a href="#about" class="nav-link">About</a></li>
       <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
       <li><a href="#skills" class="nav-link">Skills</a></li>
@@ -55,7 +57,7 @@
         A structured weekly program that builds planning, responsibility &amp; confidence in children aged <strong>6–12</strong> — through real-life missions at home, not lectures.
       </p>
       <div class="hero-ctas">
-        <a href="#contact" class="btn btn-primary btn-lg">
+        <a href="#pricing" class="btn btn-primary btn-lg hero-enroll-btn">
           Enroll Now
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
@@ -650,7 +652,7 @@
         <div class="plan-icon-wrap plan-icon-orange">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
         </div>
-        <div class="plan-savings-chip savings-chip-orange">Save ₹1,200</div>
+        <div class="plan-savings-chip">Save ₹1,200</div>
         <div class="pricing-card-header">
           <h3 class="plan-name">Half Year</h3>
           <p class="plan-desc">Recommended for visible change</p>
@@ -684,7 +686,7 @@
         <div class="plan-icon-wrap plan-icon-green">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
         </div>
-        <div class="plan-savings-chip savings-chip-green">Save ₹3,600</div>
+        <div class="plan-savings-chip">Save ₹3,600</div>
         <div class="pricing-card-header">
           <h3 class="plan-name">Annual</h3>
           <p class="plan-desc">Complete identity transformation</p>
@@ -874,7 +876,7 @@
     <div class="footer-top">
       <div class="footer-brand">
         <a href="#home" class="nav-brand footer-brand-link">
-          <div class="brand-icon brand-icon-sm"></div>
+          <div class="brand-icon brand-icon-sm"><img src="logo-footer.png" alt="Stressless Learner" /></div>
         </a>
         <p>Building life skills, one mission at a time.</p>
         <a href="https://wa.me/919999999999" class="footer-wa" target="_blank" rel="noopener" id="footerWhatsapp">
@@ -929,7 +931,7 @@
   </button>
   <div class="chatbot-panel" id="chatbotPanel">
     <div class="chatbot-header">
-      <div class="chatbot-avatar">SL</div>
+      <div class="chatbot-avatar"><img src="favicon.png" alt="SL" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /></div>
       <div class="chatbot-header-info">
         <p class="chatbot-name">Stressless Assistant</p>
         <p class="chatbot-status"><span class="online-dot"></span> Online — here to help</p>
@@ -950,6 +952,145 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       </button>
     </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAYMENT POPUP ═══════════════ -->
+<div class="pay-overlay" id="payOverlay" style="display:none">
+  <!-- Step 0: Plan Selection -->
+  <div class="pay-modal" id="payStep0">
+    <button class="pay-close" id="payClose0">&#x2715;</button>
+    <div class="pay-header">
+      <img src="logo-header.png" alt="Stressless Learner" class="pay-logo-full" />
+      <h3>Choose Your Plan</h3>
+      <p>Select a plan to continue enrollment</p>
+    </div>
+    <div class="plan-select-grid">
+      <div class="plan-select-card" data-plan="Monthly" data-price="₹1,099/mo">
+        <div class="plan-select-name">Monthly</div>
+        <div class="plan-select-price">₹1,099<span>/mo</span></div>
+        <div class="plan-select-desc">Try before you commit</div>
+      </div>
+      <div class="plan-select-card" data-plan="Quarterly" data-price="₹999/mo">
+        <div class="plan-select-name">Quarterly</div>
+        <div class="plan-select-price">₹999<span>/mo</span></div>
+        <div class="plan-select-desc">Minimum for real change</div>
+      </div>
+      <div class="plan-select-card popular" data-plan="Half Year" data-price="₹899/mo">
+        <div class="plan-select-badge">Most Popular</div>
+        <div class="plan-select-name">Half Year</div>
+        <div class="plan-select-price">₹899<span>/mo</span></div>
+        <div class="plan-select-desc">Best for real results</div>
+      </div>
+      <div class="plan-select-card" data-plan="Annual" data-price="₹799/mo">
+        <div class="plan-select-name">Annual</div>
+        <div class="plan-select-price">₹799<span>/mo</span></div>
+        <div class="plan-select-desc">Maximum savings</div>
+      </div>
+    </div>
+    <button class="btn btn-primary w-full" id="planNextBtn" disabled>Continue to Payment</button>
+  </div>
+
+  <!-- Step 1: QR Scanner -->
+  <div class="pay-modal" id="payStep1">
+    <button class="pay-close" id="payClose1">&#x2715;</button>
+    <div class="pay-header">
+      <img src="favicon.png" alt="SL" class="pay-logo" style="margin:0 auto 10px;display:block;" />
+      <h3>Complete Your Enrollment</h3>
+      <p>Plan: <strong id="selectedPlanLabel">—</strong></p>
+    </div>
+    <div class="pay-qr-wrap">
+      <div class="pay-qr-box">
+        <svg viewBox="0 0 200 200" width="180" height="180" xmlns="http://www.w3.org/2000/svg">
+          <!-- QR pattern dummy -->
+          <rect width="200" height="200" fill="#fff"/>
+          <!-- top-left finder -->
+          <rect x="10" y="10" width="60" height="60" rx="6" fill="#1E3D33"/>
+          <rect x="20" y="20" width="40" height="40" rx="4" fill="#fff"/>
+          <rect x="28" y="28" width="24" height="24" rx="2" fill="#1E3D33"/>
+          <!-- top-right finder -->
+          <rect x="130" y="10" width="60" height="60" rx="6" fill="#1E3D33"/>
+          <rect x="140" y="20" width="40" height="40" rx="4" fill="#fff"/>
+          <rect x="148" y="28" width="24" height="24" rx="2" fill="#1E3D33"/>
+          <!-- bottom-left finder -->
+          <rect x="10" y="130" width="60" height="60" rx="6" fill="#1E3D33"/>
+          <rect x="20" y="140" width="40" height="40" rx="4" fill="#fff"/>
+          <rect x="28" y="148" width="24" height="24" rx="2" fill="#1E3D33"/>
+          <!-- data dots -->
+          <rect x="90" y="10" width="8" height="8" fill="#1E3D33"/>
+          <rect x="102" y="10" width="8" height="8" fill="#1E3D33"/>
+          <rect x="114" y="10" width="8" height="8" fill="#1E3D33"/>
+          <rect x="90" y="22" width="8" height="8" fill="#1E3D33"/>
+          <rect x="114" y="22" width="8" height="8" fill="#1E3D33"/>
+          <rect x="78" y="78" width="8" height="8" fill="#1E3D33"/>
+          <rect x="90" y="78" width="8" height="8" fill="#1E3D33"/>
+          <rect x="102" y="78" width="8" height="8" fill="#1E3D33"/>
+          <rect x="114" y="78" width="8" height="8" fill="#1E3D33"/>
+          <rect x="126" y="78" width="8" height="8" fill="#1E3D33"/>
+          <rect x="78" y="90" width="8" height="8" fill="#1E3D33"/>
+          <rect x="102" y="90" width="8" height="8" fill="#1E3D33"/>
+          <rect x="126" y="90" width="8" height="8" fill="#1E3D33"/>
+          <rect x="78" y="102" width="8" height="8" fill="#1E3D33"/>
+          <rect x="90" y="102" width="8" height="8" fill="#1E3D33"/>
+          <rect x="114" y="102" width="8" height="8" fill="#1E3D33"/>
+          <rect x="78" y="114" width="8" height="8" fill="#1E3D33"/>
+          <rect x="102" y="114" width="8" height="8" fill="#1E3D33"/>
+          <rect x="126" y="114" width="8" height="8" fill="#1E3D33"/>
+          <rect x="90" y="126" width="8" height="8" fill="#1E3D33"/>
+          <rect x="114" y="126" width="8" height="8" fill="#1E3D33"/>
+          <rect x="78" y="138" width="8" height="8" fill="#1E3D33"/>
+          <rect x="90" y="150" width="8" height="8" fill="#1E3D33"/>
+          <rect x="114" y="150" width="8" height="8" fill="#1E3D33"/>
+          <rect x="126" y="138" width="8" height="8" fill="#1E3D33"/>
+          <rect x="138" y="90" width="8" height="8" fill="#1E3D33"/>
+          <rect x="150" y="78" width="8" height="8" fill="#1E3D33"/>
+          <rect x="162" y="90" width="8" height="8" fill="#1E3D33"/>
+          <rect x="150" y="102" width="8" height="8" fill="#1E3D33"/>
+          <rect x="138" y="114" width="8" height="8" fill="#1E3D33"/>
+          <rect x="162" y="114" width="8" height="8" fill="#1E3D33"/>
+          <rect x="150" y="126" width="8" height="8" fill="#1E3D33"/>
+          <rect x="138" y="138" width="8" height="8" fill="#1E3D33"/>
+          <rect x="162" y="138" width="8" height="8" fill="#1E3D33"/>
+          <rect x="150" y="150" width="8" height="8" fill="#1E3D33"/>
+          <rect x="138" y="162" width="8" height="8" fill="#1E3D33"/>
+          <rect x="162" y="162" width="8" height="8" fill="#1E3D33"/>
+        </svg>
+      </div>
+      <p class="pay-upi">UPI ID: <strong>stresslesslearner@upi</strong></p>
+      <p class="pay-amount">Amount: <strong id="selectedPlanAmount">—</strong></p>
+    </div>
+    <button class="btn btn-primary w-full" id="payNextBtn">I've Paid — Enter Transaction ID</button>
+  </div>
+
+  <!-- Step 2: Transaction ID -->
+  <div class="pay-modal" id="payStep2" style="display:none">
+    <button class="pay-close" id="payClose2">&#x2715;</button>
+    <div class="pay-header">
+      <div class="pay-icon-wrap">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4F7F6F" stroke-width="2.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      </div>
+      <h3>Enter Transaction Details</h3>
+      <p>Enter the UTR / Transaction ID from your payment app</p>
+    </div>
+    <div class="pay-form">
+      <input type="text" id="txnInput" class="pay-txn-input" placeholder="e.g. 4256789012345678" maxlength="25" />
+      <p class="pay-txn-hint">Find this in your UPI app under payment history</p>
+      <button class="btn btn-primary w-full" id="payVerifyBtn">Verify Payment</button>
+      <button class="pay-back-btn" id="payBackBtn">← Back to QR</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Success -->
+  <div class="pay-modal pay-modal-success" id="payStep3" style="display:none">
+    <div class="pay-success-icon">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h3>Thank You for Choosing Us!</h3>
+    <p class="pay-success-msg">Your enrollment is successfully done.<br/>Our team will contact you shortly.</p>
+    <div class="pay-success-details">
+      <span>Transaction ID: <strong id="txnDisplay">—</strong></span>
+    </div>
+    <button class="btn btn-primary w-full" id="payDoneBtn">Done</button>
   </div>
 </div>
 

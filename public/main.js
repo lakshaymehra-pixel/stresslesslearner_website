@@ -887,3 +887,91 @@ if (!sessionStorage.getItem('_sl_visited')) {
   sessionStorage.setItem('_sl_visited', '1');
   fetch('/api/analytics/visit', { method: 'POST' }).catch(() => {});
 }
+
+// Footer accordion on mobile
+document.querySelectorAll('.footer-links h4').forEach(h4 => {
+  h4.addEventListener('click', () => {
+    if (window.innerWidth > 768) return;
+    h4.parentElement.classList.toggle('open');
+  });
+});
+
+// ═══ PAYMENT POPUP ═══
+(function() {
+  const overlay = document.getElementById('payOverlay');
+  const step0   = document.getElementById('payStep0');
+  const step1   = document.getElementById('payStep1');
+  const step2   = document.getElementById('payStep2');
+  const step3   = document.getElementById('payStep3');
+  let selectedPlan = null;
+
+  function showStep(el) {
+    [step0, step1, step2, step3].forEach(s => s.style.display = 'none');
+    el.style.display = '';
+  }
+
+  function openPay() {
+    selectedPlan = null;
+    document.querySelectorAll('.plan-select-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('planNextBtn').disabled = true;
+    showStep(step0);
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePay() {
+    overlay.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  // Attach to ALL enroll buttons except hero scroll button
+  document.querySelectorAll('a[href="#contact"].btn, .btn-enroll-primary, .btn-enroll-outline, .btn-nav-cta').forEach(btn => {
+    if (btn.classList.contains('hero-enroll-btn')) return;
+    btn.addEventListener('click', e => { e.preventDefault(); openPay(); });
+  });
+
+  // Plan card selection
+  document.querySelectorAll('.plan-select-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.plan-select-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedPlan = { name: card.dataset.plan, price: card.dataset.price };
+      document.getElementById('planNextBtn').disabled = false;
+    });
+  });
+
+  // Plan → QR
+  document.getElementById('planNextBtn').addEventListener('click', () => {
+    if (!selectedPlan) return;
+    document.getElementById('selectedPlanLabel').textContent = selectedPlan.name + ' — ' + selectedPlan.price;
+    document.getElementById('selectedPlanAmount').textContent = selectedPlan.price;
+    showStep(step1);
+  });
+
+  // Close buttons
+  document.getElementById('payClose0').addEventListener('click', closePay);
+  document.getElementById('payClose1').addEventListener('click', closePay);
+  document.getElementById('payClose2').addEventListener('click', closePay);
+  document.getElementById('payDoneBtn').addEventListener('click', closePay);
+
+  // Close on overlay click
+  overlay.addEventListener('click', e => { if (e.target === overlay) closePay(); });
+
+  // QR → Transaction ID
+  document.getElementById('payNextBtn').addEventListener('click', () => { showStep(step2); });
+
+  // Transaction back → QR
+  document.getElementById('payBackBtn').addEventListener('click', () => { showStep(step1); });
+
+  // Verify payment
+  document.getElementById('payVerifyBtn').addEventListener('click', () => {
+    const txn = document.getElementById('txnInput').value.trim();
+    if (!txn || txn.length < 8) {
+      document.getElementById('txnInput').style.borderColor = '#e53935';
+      document.getElementById('txnInput').placeholder = 'Please enter a valid Transaction ID';
+      return;
+    }
+    document.getElementById('txnDisplay').textContent = txn;
+    showStep(step3);
+  });
+})();
